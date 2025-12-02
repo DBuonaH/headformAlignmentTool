@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Headform Positioning Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Three.js & STEP loader -->
+    <script src="three.min.js"></script>
+    <script src="occt-import-js.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Ribbon bar at top -->
+        <header class="ribbon">
+            <div class="ribbon-group">
+                <div class="group-title">Device</div>
+                <div class="ribbon-buttons-row">
+                    <button id="connectBtn" class="ribbon-btn">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text">Connect</span>
+                    </button>
+                    <button id="disconnectBtn" class="ribbon-btn">
+                        <span class="btn-icon">⏹</span>
+                        <span class="btn-text">Disconnect</span>
+                    </button>
+                </div>
+                <div class="battery-gauge">
+                    <div class="battery-icon">
+                        <div id="batteryFill" class="battery-fill"></div>
+                    </div>
+                    <span id="batteryText" class="battery-text">--</span>
+                </div>
+            </div>
+
+            <div class="ribbon-group">
+                <div class="group-title">Measurement</div>
+                <div class="ribbon-buttons-row">
+                    <button id="startBtn" class="ribbon-btn">
+                        <span class="btn-icon">▶</span>
+                        <span class="btn-text">Start</span>
+                    </button>
+                    <button id="stopBtn" class="ribbon-btn">
+                        <span class="btn-icon">⏸</span>
+                        <span class="btn-text">Stop</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ribbon-group">
+                <div class="group-title">Alignment</div>
+                <div class="ribbon-buttons-row">
+                    <button id="setGhostBtn" class="ribbon-btn">
+                        <span class="btn-icon">👻</span>
+                        <span class="btn-text">Zero Ghost</span>
+                    </button>
+                    <button id="calibrateBtn" class="ribbon-btn">
+                        <span class="btn-icon">⊕</span>
+                        <span class="btn-text">Calibrate</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ribbon-group">
+                <div class="group-title">Geometry</div>
+                <button id="loadStepBtn" class="ribbon-btn">
+                    <span class="btn-icon">📦</span>
+                    <span class="btn-text">Load STEP</span>
+                </button>
+                <input type="file" id="stepFileInput" accept=".stp,.step" style="display:none" />
+            </div>
+
+            <div class="ribbon-group">
+                <div class="group-title">Theme</div>
+                <button id="themeToggleBtn" class="ribbon-btn">
+                    <span class="btn-icon">☀</span>
+                    <span class="btn-text">Light Mode</span>
+                </button>
+            </div>
+
+            <!-- Tolerance / Ghost in ribbon -->
+            <div class="ribbon-group">
+                <div class="group-title">Tolerance / Ghost</div>
+                <div class="ribbon-field">
+                    <label for="toleranceSlider">Tol</label>
+                    <input type="range" id="toleranceSlider" min="0.2" max="5" step="0.1" value="1.0" />
+                    <span id="toleranceLabel" class="ribbon-value">±1.0°</span>
+                </div>
+                <div class="ribbon-field">
+                    <label for="ghostOpacity">Ghost α</label>
+                    <input type="range" id="ghostOpacity" min="0.1" max="1" step="0.05" value="0.4" />
+                    <span id="ghostOpacityVal" class="ribbon-value">0.40</span>
+                </div>
+            </div>
+
+            <!-- NEW: Ghost Align in ribbon -->
+            <div class="ribbon-group">
+                <div class="group-title">Ghost Align</div>
+                <div class="ribbon-field ribbon-field-small">
+                    <label>Roll (°)</label>
+                    <input type="number" id="alignRoll" value="0" step="0.1" class="ribbon-number" />
+                    <span id="alignRollVal" class="ribbon-value">0.0°</span>
+                </div>
+                <div class="ribbon-field ribbon-field-small">
+                    <label>Pitch (°)</label>
+                    <input type="number" id="alignPitch" value="0" step="0.1" class="ribbon-number" />
+                    <span id="alignPitchVal" class="ribbon-value">0.0°</span>
+                </div>
+                <div class="ribbon-field ribbon-field-small">
+                    <label>Yaw (°)</label>
+                    <input type="number" id="alignYaw" value="0" step="0.1" class="ribbon-number" />
+                    <span id="alignYawVal" class="ribbon-value">0.0°</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main layout: left sidebar + splitter + 3D workspace -->
+        <div class="main-layout">
+            <!-- Left: Impact poses tree + console -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title">Impact Sites</h2>
+                    <div class="sidebar-subtitle">
+                        Click an Impact Site to load It As a Ghost
+                    </div>
+                </div>
+
+                <div class="sidebar-main" id="sidebarMain">
+                    <ul id="impactList" class="impact-list">
+                        <!-- Filled by app.js -->
+                    </ul>
+
+                    <!-- Horizontal splitter between tree and console -->
+                    <div class="splitter-horizontal" id="treeConsoleSplitter"></div>
+
+                    <div class="sidebar-bottom" id="sidebarBottom">
+                        <!-- Console at bottom of left panel -->
+                        <div class="sidebar-console">
+                            <div class="console-header">
+                                <span>Console</span>
+                            </div>
+                            <div id="console" class="console-log"></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Vertical splitter between sidebar and main viewport -->
+            <div class="splitter-vertical" id="sidebarSplitter"></div>
+
+            <!-- Right: 3D view only -->
+            <section class="workspace">
+                <div class="viewport-panel">
+                    <div class="viewport-header">
+                        <div class="viewport-title">
+                            3D View &nbsp; <span class="small-label">(Z up, Y forward)</span>
+                        </div>
+                        <div class="viewport-status">
+                            <span id="status" class="status disconnected">DISCONNECTED</span>
+                            <div class="deviation-readouts">
+                                <div class="readout-item readout-total">
+                                    <label>Total</label>
+                                    <span id="angleValue" class="readout-value-large">0.00°</span>
+                                </div>
+                                <div class="readout-item">
+                                    <label>Roll</label>
+                                    <span id="rollVal" class="readout-value">0.00°</span>
+                                </div>
+                                <div class="readout-item">
+                                    <label>Pitch</label>
+                                    <span id="pitchVal" class="readout-value">0.00°</span>
+                                </div>
+                                <div class="readout-item">
+                                    <label>Yaw</label>
+                                    <span id="yawVal" class="readout-value">0.00°</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="visibility-controls">
+                            <label class="visibility-checkbox">
+                                <input type="checkbox" id="showGrid" checked />
+                                <span>Grid</span>
+                            </label>
+                            <label class="visibility-checkbox">
+                                <input type="checkbox" id="showAxes" checked />
+                                <span>Axes</span>
+                            </label>
+                            <label class="visibility-checkbox">
+                                <input type="checkbox" id="showLive" checked />
+                                <span>Live</span>
+                            </label>
+                            <label class="visibility-checkbox">
+                                <input type="checkbox" id="showGhost" checked />
+                                <span>Ghost</span>
+                            </label>
+                        </div>
+                        <div class="view-buttons">
+                            <button id="viewFrontBtn" class="view-btn">
+                                <span class="btn-icon">⬜</span>
+                                <span class="btn-text">Front</span>
+                            </button>
+                            <button id="viewSideBtn" class="view-btn">
+                                <span class="btn-icon">◧</span>
+                                <span class="btn-text">Side</span>
+                            </button>
+                            <button id="viewTopBtn" class="view-btn">
+                                <span class="btn-icon">⬒</span>
+                                <span class="btn-text">Top</span>
+                            </button>
+                            <button id="viewIsoBtn" class="view-btn">
+                                <span class="btn-icon">◰</span>
+                                <span class="btn-text">Iso</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="threeContainer" class="three-container">
+                        <!-- Three.js canvas injected by app.js -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Helper: trigger hidden STEP input -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const loadStepBtn = document.getElementById("loadStepBtn");
+            const stepInput = document.getElementById("stepFileInput");
+            if (loadStepBtn && stepInput) {
+                loadStepBtn.addEventListener("click", () => stepInput.click());
+            }
+        });
+    </script>
+</body>
+</html>

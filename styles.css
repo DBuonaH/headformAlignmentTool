@@ -1,0 +1,986 @@
+/* Global reset-ish */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    /* Prevent page scrolling */
+    overflow: hidden;
+    /* Avoid weird scroll chaining / overscroll */
+    overscroll-behavior: none;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #181818;
+    color: #f5f5f5;
+}
+
+/* App shell takes entire viewport */
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden; /* no scroll outside layout */
+}
+
+/* Ribbon (top) */
+.ribbon {
+    display: flex;
+    align-items: stretch;
+    padding: 4px 8px;
+    background: linear-gradient(to bottom, #333, #222);
+    border-bottom: 1px solid #000;
+    gap: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    flex: 0 0 auto;
+}
+
+.ribbon-group {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ribbon-group:last-child {
+    border-right: none;
+}
+
+.group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #bbb;
+    margin-bottom: 4px;
+}
+
+.ribbon-buttons-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.ribbon-btn {
+    padding: 6px 10px;
+    margin-bottom: 0;
+    border-radius: 4px;
+    border: 1px solid #444;
+    background: #3a3a3a;
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 56px;
+}
+
+.ribbon-btn .btn-icon {
+    font-size: 24px;
+    line-height: 1;
+    display: block;
+}
+
+.ribbon-btn .btn-text {
+    font-size: 10px;
+    line-height: 1.2;
+    display: block;
+    white-space: nowrap;
+}
+
+.ribbon-btn:hover:not(:disabled) {
+    background: #4a4a4a;
+    border-color: #555;
+}
+
+.ribbon-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* Ribbon status / numeric fields */
+.ribbon-status-row {
+    margin-bottom: 4px;
+}
+
+.ribbon-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 3px;
+}
+
+.ribbon-field-small {
+    margin-bottom: 2px;
+}
+
+.ribbon-field label {
+    font-size: 11px;
+    color: #ccc;
+    min-width: 50px;
+}
+
+.ribbon-field input[type="range"] {
+    flex: 1;
+    accent-color: #ff9800;  /* Orange accent for sliders */
+}
+
+input[type="checkbox"] {
+    accent-color: #ff9800;  /* Orange accent for checkboxes */
+}
+
+.ribbon-number {
+    width: 70px;
+    font-size: 11px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    border: 1px solid #444;
+    background: #121212;
+    color: #f5f5f5;
+}
+
+.ribbon-value {
+    font-size: 11px;
+    min-width: 52px;
+    text-align: right;
+    color: #eee;
+}
+
+.ribbon-value-strong {
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 60px;
+    text-align: right;
+    color: #fff;
+}
+
+/* Main layout: left sidebar + splitter + workspace */
+.main-layout {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;    /* critical so children can shrink inside viewport */
+    overflow: hidden; /* no scroll on main layout */
+}
+
+/* Sidebar (impact poses + console) */
+.sidebar {
+    width: 280px;
+    flex: 0 0 auto;
+    background: #202020;
+    border-right: 1px solid #111;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+}
+
+.sidebar-header {
+    margin-bottom: 4px;
+}
+
+.sidebar-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.sidebar-subtitle {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 4px;
+}
+
+.sidebar-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;   /* allow inner flex children to shrink */
+}
+
+/* Impact tree */
+.impact-list {
+    list-style: none;
+    flex: 1 1 auto;
+    overflow-y: auto;   /* internal scroll only here */
+    padding-right: 4px;
+    min-height: 40px;
+}
+
+.impact-item {
+    padding: 5px 6px;
+    margin-bottom: 2px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #e0e0e0;
+}
+
+.impact-item:hover {
+    background: #2b2b2b;
+    border-color: #444;
+}
+
+.impact-item.selected {
+    background: #345;
+    border-color: #5af;
+    color: #fff;
+}
+
+/* Horizontal splitter (tree vs console) */
+.splitter-horizontal {
+    height: 4px;
+    flex: 0 0 auto;
+    background: #111;
+    cursor: row-resize;
+    margin: 2px 0;
+}
+
+.splitter-horizontal:hover {
+    background: #2b2b2b;
+}
+
+/* Lower area: console (resizable height) */
+.sidebar-bottom {
+    flex: 0 0 140px; /* default console height */
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Sidebar console */
+.sidebar-console {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #111;
+    padding-top: 4px;
+    min-height: 0;      /* allow flex child to shrink */
+    overflow: hidden;   /* contain scrolling to child */
+}
+
+.console-header {
+    padding: 4px 4px 3px;
+    border-bottom: 1px solid #222;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.console-log {
+    flex: 1 1 auto;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 11px;
+    padding: 4px 4px;
+    overflow-y: auto;   /* internal scroll */
+    overflow-x: hidden; /* prevent horizontal scroll */
+    background: #0c0c0c;
+    min-height: 0;      /* allow flex child to shrink and enable scrolling */
+}
+
+/* Console line styles */
+.console-log .timestamp {
+    color: #777;
+    margin-right: 4px;
+}
+
+.console-log .info {
+    color: #d0d0d0;
+}
+
+.console-log .success {
+    color: #8bc34a;
+}
+
+.console-log .warning {
+    color: #ffc107;
+}
+
+.console-log .error {
+    color: #ff5252;
+}
+
+/* Vertical splitter (sidebar vs viewport) */
+.splitter-vertical {
+    width: 4px;
+    flex: 0 0 auto;
+    background: #111;
+    cursor: col-resize;
+}
+
+.splitter-vertical:hover {
+    background: #2b2b2b;
+}
+
+/* Right workspace = big 3D view */
+.workspace {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Viewport panel */
+.viewport-panel {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #161616;
+}
+
+.viewport-header {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid #222;
+    background: #202020;
+    gap: 16px;
+}
+
+.viewport-title {
+    font-size: 13px;
+    font-weight: 500;
+    flex: 0 0 auto;
+}
+
+.viewport-status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+
+.deviation-readouts {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.readout-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.readout-item label {
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.readout-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #eee;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+.readout-value-large {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+.readout-total {
+    padding-right: 12px;
+    border-right: 1px solid #333;
+}
+
+.small-label {
+    font-size: 11px;
+    color: #999;
+}
+
+.visibility-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.visibility-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #ccc;
+    cursor: pointer;
+    user-select: none;
+}
+
+.visibility-checkbox input[type="checkbox"] {
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
+}
+
+.visibility-checkbox:hover {
+    color: #fff;
+}
+
+.view-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.view-btn {
+    font-size: 10px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #444;
+    background: #2b2b2b;
+    color: #eee;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 48px;
+}
+
+.view-btn .btn-icon {
+    font-size: 18px;
+    line-height: 1;
+    display: block;
+}
+
+.view-btn .btn-text {
+    font-size: 9px;
+    line-height: 1;
+    display: block;
+}
+
+.view-btn:hover {
+    background: #3a3a3a;
+    border-color: #555;
+}
+
+.three-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    overflow: hidden; /* 3D view stays fixed */
+}
+
+/* When dragging in viewport */
+.three-container.dragging {
+    cursor: move;
+}
+
+/* Status pill (used in ribbon) */
+.status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status.connected {
+    background: #2e7d32;
+    color: #fff;
+}
+
+.status.disconnected {
+    background: #555;
+    color: #eee;
+}
+
+/* Basic buttons (fallback) */
+button {
+    font-family: inherit;
+}
+
+/* Optional: cursor change while resizing sidebar width */
+body.resizing {
+    cursor: col-resize !important;
+}
+
+/* Battery gauge */
+.battery-gauge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+}
+
+.battery-icon {
+    width: 32px;
+    height: 16px;
+    border: 2px solid #666;
+    border-radius: 2px;
+    position: relative;
+    background: #1a1a1a;
+}
+
+.battery-icon::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 4px;
+    width: 2px;
+    height: 4px;
+    background: #666;
+    border-radius: 0 1px 1px 0;
+}
+
+.battery-fill {
+    height: 100%;
+    width: 0%;
+    background: #666;
+    transition: width 0.3s ease, background-color 0.3s ease;
+    border-radius: 1px;
+}
+
+.battery-fill.low {
+    background: #ff5252;
+}
+
+.battery-fill.medium {
+    background: #ffc107;
+}
+
+.battery-fill.high {
+    background: #8bc34a;
+}
+
+.battery-text {
+    font-size: 11px;
+    color: #ccc;
+    min-width: 32px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 1024px) {
+    /* Make ribbon wrap on smaller screens */
+    .ribbon {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .ribbon-group {
+        padding: 3px 6px;
+    }
+
+    /* Smaller ribbon buttons */
+    .ribbon-btn {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    /* Compact ribbon fields */
+    .ribbon-field label {
+        font-size: 10px;
+        min-width: 40px;
+    }
+
+    .ribbon-number {
+        width: 60px;
+        font-size: 10px;
+    }
+
+    /* Adjust viewport header for smaller screens */
+    .viewport-header {
+        gap: 8px;
+        padding: 4px 6px;
+    }
+
+    .viewport-title .small-label {
+        display: none; /* Hide coordinate system label on smaller screens */
+    }
+
+    .deviation-readouts {
+        gap: 8px;
+    }
+
+    .readout-item label {
+        font-size: 9px;
+    }
+
+    .readout-value {
+        font-size: 11px;
+    }
+
+    .readout-value-large {
+        font-size: 14px;
+    }
+
+    .view-btn {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    /* Narrower sidebar */
+    .sidebar {
+        width: 240px;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Stack ribbon groups vertically on mobile */
+    .ribbon {
+        flex-direction: column;
+        padding: 6px;
+        gap: 6px;
+    }
+
+    .ribbon-group {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding-bottom: 6px;
+    }
+
+    .ribbon-group:last-child {
+        border-bottom: none;
+    }
+
+    /* Make main layout vertical on mobile */
+    .main-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 1px solid #111;
+    }
+
+    /* Hide vertical splitter on mobile */
+    .splitter-vertical {
+        display: none;
+    }
+
+    /* Adjust viewport header to stack */
+    .viewport-header {
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .viewport-title {
+        width: 100%;
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .viewport-status {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        align-items: center;
+    }
+
+    .deviation-readouts {
+        gap: 10px;
+    }
+
+    .readout-total {
+        padding-right: 10px;
+    }
+
+    .view-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Smaller console */
+    .sidebar-bottom {
+        flex: 0 0 100px;
+        min-height: 60px;
+    }
+
+    .console-log {
+        font-size: 10px;
+    }
+
+    /* Impact list items */
+    .impact-item {
+        font-size: 11px;
+        padding: 4px 5px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Extra small mobile devices */
+    .ribbon {
+        padding: 4px;
+    }
+
+    .group-title {
+        font-size: 10px;
+    }
+
+    .ribbon-btn {
+        font-size: 10px;
+        padding: 2px 6px;
+        margin-bottom: 2px;
+    }
+
+    /* Stack deviation readouts vertically */
+    .deviation-readouts {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .readout-item {
+        min-width: 60px;
+    }
+
+    .readout-total {
+        border-right: none;
+        padding-right: 0;
+        width: 100%;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #333;
+    }
+
+    .readout-value {
+        font-size: 10px;
+    }
+
+    .readout-value-large {
+        font-size: 13px;
+    }
+
+    .view-btn {
+        font-size: 9px;
+        padding: 2px 5px;
+    }
+
+    .status {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    /* Smaller battery gauge */
+    .battery-icon {
+        width: 28px;
+        height: 14px;
+    }
+
+    .battery-text {
+        font-size: 10px;
+        min-width: 28px;
+    }
+
+    /* Compact sidebar */
+    .sidebar {
+        max-height: 250px;
+    }
+
+    .sidebar-bottom {
+        flex: 0 0 80px;
+        min-height: 50px;
+    }
+
+    .console-log {
+        font-size: 9px;
+        padding: 3px;
+    }
+
+    .impact-item {
+        font-size: 10px;
+        padding: 3px 4px;
+    }
+}
+
+/* Touch-friendly interactions */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger tap targets for touch devices */
+    .ribbon-btn {
+        min-height: 32px;
+    }
+
+    .view-btn {
+        min-height: 28px;
+    }
+
+    .impact-item {
+        min-height: 32px;
+    }
+
+    .splitter-horizontal,
+    .splitter-vertical {
+        height: 8px;
+        width: 8px;
+    }
+}
+
+/* Light Mode Theme */
+body.light-mode {
+    background: #e8e8e8;
+    color: #1a1a1a;
+}
+
+body.light-mode .ribbon {
+    background: #f5f5f5;
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .ribbon-group {
+    border-right-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .group-title {
+    color: #555;
+}
+
+body.light-mode .ribbon-btn {
+    background: #e0e0e0;
+    color: #1a1a1a;
+    border-color: #aaa;
+}
+
+body.light-mode .ribbon-btn:hover:not(:disabled) {
+    background: #d0d0d0;
+    border-color: #999;
+}
+
+body.light-mode .sidebar {
+    background: #f5f5f5;
+    border-right-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .splitter-vertical {
+    background: #d0d0d0;
+}
+
+body.light-mode .splitter-vertical:hover {
+    background: #b0b0b0;
+}
+
+body.light-mode .sidebar-header {
+    background: #e8e8e8;
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+    color: #1a1a1a;
+}
+
+body.light-mode .sidebar-console {
+    border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .console-log {
+    background: #fafafa;
+    color: #1a1a1a;
+}
+
+body.light-mode .splitter-horizontal {
+    background: #d0d0d0;
+}
+
+body.light-mode .splitter-horizontal:hover {
+    background: #b0b0b0;
+}
+
+body.light-mode .impact-item {
+    background: #e8e8e8;
+    border-color: #ccc;
+}
+
+body.light-mode .impact-item:hover {
+    background: #d8d8d8;
+}
+
+body.light-mode .impact-item.active {
+    background: #4a90e2;
+    color: #fff;
+    border-color: #357abd;
+}
+
+body.light-mode .impact-actions button {
+    background: #f0f0f0;
+    border-color: #aaa;
+    color: #333;
+}
+
+body.light-mode .impact-actions button:hover {
+    background: #e0e0e0;
+}
+
+body.light-mode .viewport {
+    background: #fff;
+}
+
+body.light-mode .viewport-header {
+    background: #e8e8e8;
+    border-bottom-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .status.disconnected {
+    color: #999;
+}
+
+body.light-mode .status.connected {
+    color: #4caf50;
+}
+
+body.light-mode .status.measuring {
+    color: #2196f3;
+}
+
+body.light-mode .readout-value,
+body.light-mode .readout-value-large {
+    color: #1a1a1a;
+}
+
+body.light-mode .visibility-checkbox {
+    color: #333;
+}
+
+body.light-mode .visibility-checkbox:hover {
+    color: #000;
+}
+
+body.light-mode .view-btn {
+    background: #e0e0e0;
+    color: #1a1a1a;
+    border-color: #aaa;
+}
+
+body.light-mode .view-btn:hover {
+    background: #d0d0d0;
+    border-color: #999;
+}
+
+body.light-mode .ribbon-number {
+    background: #fafafa;
+    border-color: #aaa;
+    color: #1a1a1a;
+}
+
+body.light-mode .ribbon-value,
+body.light-mode .ribbon-value-strong {
+    color: #1a1a1a;
+}
+
+body.light-mode input[type="range"] {
+    accent-color: #2196f3;  /* Blue accent for sliders in light mode */
+}
+
+body.light-mode input[type="checkbox"] {
+    accent-color: #2196f3;  /* Blue accent for checkboxes in light mode */
+}
+
+body.light-mode .console-log .warning {
+    color: #2196f3;  /* Blue instead of orange for warnings */
+}
+
+body.light-mode .battery-fill.medium {
+    background: #2196f3;  /* Blue instead of orange for medium battery */
+}
